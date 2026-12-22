@@ -80,12 +80,12 @@ public class FileSignatureDetectorTests
         using var secondReadCompleted = new ManualResetEventSlim();
         var binaryContent = new byte[1027];
         Array.Fill(binaryContent, (byte)'A', 3, 1024);
-        using var binaryStream = new CoordinatedMemoryStream(binaryContent, () =>
+        await using var binaryStream = new CoordinatedMemoryStream(binaryContent, () =>
         {
             firstReadCompleted.Set();
             Assert.True(secondReadCompleted.Wait(TimeSpan.FromSeconds(5)));
         });
-        using var textStream = new CoordinatedMemoryStream(new byte[] { 0xef, 0xbb, 0xbf, (byte)'B' }, () =>
+        await using var textStream = new CoordinatedMemoryStream([0xef, 0xbb, 0xbf, (byte)'B'], () =>
         {
             Assert.True(firstReadCompleted.Wait(TimeSpan.FromSeconds(5)));
             secondReadCompleted.Set();
